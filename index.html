@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animal Gallery</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f0f0f0, #dfe9f3);
+      margin: 0;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      font-size: 2rem;
+      color: #2c3e50;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .gallery {
+      position: relative;
+      width: 400px;
+      height: 300px;
+      overflow: hidden;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      background-color: #eee;
+    }
+
+    .gallery img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.5s ease;
+    }
+
+    .buttons {
+      margin-top: 15px;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 0 10px;
+      font-size: 16px;
+      cursor: pointer;
+      border: none;
+      background-color: #3498db;
+      color: white;
+      border-radius: 5px;
+      transition: background-color 0.3s;
+    }
+
+    button:hover {
+      background-color: #2980b9;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Animal Gallery</h1>
+
+  <div class="gallery">
+    <img id="gallery-image" src="https://images.unsplash.com/photo-1508672019048-805c876b67e2?w=800" alt="Animal Image">
+  </div>
+
+  <div class="buttons">
+    <button id="prev-btn">Previous</button>
+    <button id="next-btn">Next</button>
+  </div>
+
+  <script>
+    const images = [
+  "https://cdn.britannica.com/94/494-050-A674AD3A/Fallow-deer-dama-dama.jpg",  
+  "https://upload.wikimedia.org/wikipedia/commons/3/37/African_Bush_Elephant.jpg",   
+  "https://media.istockphoto.com/id/1458215547/photo/brown-bear.jpg?s=612x612&w=0&k=20&c=MRQhtNC_-P0llLRwwA3wmbQL6iroSjUla1PmvvEWCZU=", 
+  "data:image/jpeg;base64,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",                
+  "https://media.istockphoto.com/id/1354948942/photo/large-herd-of-camels-in-desert-thar-during-the-annual-pushkar-camel-fair-near-holy-city.jpg?s=612x612&w=0&k=20&c=JNCFPBJ_ALpuC6xvlIzl6Qo_HfLh101nt0SVToTSRXk=", 
+  "https://media.istockphoto.com/id/538356007/photo/macaque-monkey-at-sunset-monkey-temple-jaipur.jpg?b=1&s=612x612&w=0&k=20&c=mLPOj3XFxBidrLzlqIoyTTNjp2RN2spQDk26Q_hFo4g=",          
+  "https://images.unsplash.com/photo-1474511320723-9a56873867b5?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8YW5pbWFsfGVufDB8fDB8fHww"            
+];
+
+    let currentIndex = 0;
+    const galleryImage = document.getElementById("gallery-image");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+
+    function showImage(index) {
+      galleryImage.style.opacity = 0;
+      setTimeout(() => {
+        galleryImage.src = images[index];
+        galleryImage.style.opacity = 1;
+      }, 300);
+    }
+
+    prevBtn.addEventListener("click", () => {
+      currentIndex = (currentIndex - 1 + images.length) % images.length;
+      showImage(currentIndex);
+    });
+
+    nextBtn.addEventListener("click", () => {
+      currentIndex = (currentIndex + 1) % images.length;
+      showImage(currentIndex);
+    });
+  </script>
+
+</body>
+</html>
